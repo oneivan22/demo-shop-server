@@ -49,8 +49,6 @@ async function seed() {
     productMap.set(product.id, created.id);
   }
 
-  // Даты заказов сдвигаем относительно текущего месяца,
-  // чтобы скидка проверялась как в mockData.
   const orderDates = [dateInMonth(-1, 15), dateInMonth(-2, 12)];
 
   for (let index = 0; index < data.orders.length; index += 1) {

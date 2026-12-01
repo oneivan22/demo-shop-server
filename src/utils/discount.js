@@ -37,7 +37,6 @@ function withDiscount(product, discountPercent) {
 }
 
 module.exports = {
-  getPreviousMonthRange,
   getDiscountPercent,
   withDiscount,
 };

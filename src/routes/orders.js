@@ -43,30 +43,21 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ message: "Количество должно быть больше нуля" });
     }
 
+    const product = await Product.findByPk(productId);
+
+    if (!product) {
+      return res.status(400).json({ message: "Товар не найден" });
+    }
+
+    if (product.stock < quantity) {
+      return res.status(400).json({ message: "Недостаточно товара на складе" });
+    }
+
+    const discountPercent = await getDiscountPercent(product.id);
+    const finalPrice = Math.round(product.price * (1 - discountPercent / 100));
+    const totalPrice = finalPrice * quantity;
+
     const order = await sequelize.transaction(async (transaction) => {
-      const product = await Product.findByPk(productId, {
-        transaction,
-        lock: transaction.LOCK.UPDATE,
-      });
-
-      if (!product) {
-        const error = new Error("Товар не найден");
-        error.status = 404;
-        throw error;
-      }
-
-      if (product.stock < quantity) {
-        const error = new Error("Недостаточно товара на складе");
-        error.status = 400;
-        throw error;
-      }
-
-      const discountPercent = await getDiscountPercent(product.id, transaction);
-      const finalPrice = Math.round(
-        product.price * (1 - discountPercent / 100)
-      );
-      const totalPrice = finalPrice * quantity;
-
       await product.update(
         { stock: product.stock - quantity },
         { transaction }
@@ -86,7 +77,7 @@ router.post("/", async (req, res) => {
 
     res.status(201).json(order);
   } catch (error) {
-    res.status(error.status || 500).json({ message: error.message });
+    res.status(500).json({ message: error.message });
   }
 });
 
