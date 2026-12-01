@@ -112,3 +112,12 @@ x-user-id: 4
 - `POST /api/orders` проверяет остаток и списывает товар.
 - `PATCH /api/orders/:id` при отмене возвращает остаток.
 - `DELETE /api/orders/:id` доступен только администратору.
+
+## Postman
+
+В папке `postman` лежат готовая коллекция и окружение:
+
+- `DemoShopBackend.postman_collection.json`
+- `local.postman_environment.json`
+
+Импортировать оба файла в Postman, выбрать окружение `Demo Shop Backend Local` и запустить коллекцию. В ней 17 запросов и проверки по всем пунктам задания.
